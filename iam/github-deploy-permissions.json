@@ -1,0 +1,29 @@
+
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "UploadDeploymentPackages",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::aws-linux-log-archive-569664407074/deployments/*"
+    },
+    {
+      "Sid": "SendDeploymentCommands",
+      "Effect": "Allow",
+      "Action": "ssm:SendCommand",
+      "Resource": [
+        "arn:aws:ssm:us-east-2::document/AWS-RunShellScript",
+        "arn:aws:ec2:us-east-2:569664407074:instance/i-044e2dfacb8ceb236"
+      ]
+    },
+    {
+      "Sid": "ReadDeploymentCommandResults",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetCommandInvocation"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
