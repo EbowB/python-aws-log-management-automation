@@ -1,5 +1,5 @@
 
-name: Python CI
+name: Python CI/CD
 
 on:
   push:
@@ -9,6 +9,7 @@ on:
 
 jobs:
   test:
+    name: Test Python Application
     runs-on: ubuntu-latest
 
     steps:
@@ -33,3 +34,43 @@ jobs:
 
       - name: Run automated tests
         run: PYTHONPATH=src pytest -v
+
+  deploy:
+    name: Upload Deployment Package
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout tested commit
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Create deployment package
+        run: |
+          mkdir -p dist
+
+          tar -czf "dist/log-archiver-${GITHUB_SHA}.tar.gz" \
+            --exclude=.git \
+            --exclude=.venv \
+            --exclude=config/config.yaml \
+            --exclude=tests \
+            --exclude=__pycache__ \
+            --exclude=.ruff_cache \
+            --exclude=.pytest_cache \
+            src requirements.txt README.md
+
+      - name: Upload deployment package to S3
+        run: |
+          aws s3 cp \
+            "dist/log-archiver-${GITHUB_SHA}.tar.gz" \
+            "s3://${{ vars.S3_DEPLOY_BUCKET }}/deployments/log-archiver-${GITHUB_SHA}.tar.gz"
