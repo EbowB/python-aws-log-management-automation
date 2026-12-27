@@ -36,9 +36,8 @@ def compress_log(source: Path) -> Path:
         raise FileExistsError(f"Temporary archive already exists: {temporary}")
 
     try:
-        with source.open("rb") as original:
-            with gzip.open(temporary, "wb") as archive:
-                shutil.copyfileobj(original, archive)
+        with source.open("rb") as original, gzip.open(temporary, "wb") as archive:
+            shutil.copyfileobj(original, archive)
 
         # Verify the compressed archive can be fully decompressed.
         with gzip.open(temporary, "rb") as archive:

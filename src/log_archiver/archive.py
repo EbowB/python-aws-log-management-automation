@@ -1,8 +1,7 @@
 
 import logging
-from pathlib import Path
 
-from .compress import discover_logs, compress_log
+from .compress import compress_log, discover_logs
 from .upload_s3 import upload_archive
 
 logger = logging.getLogger(__name__)
