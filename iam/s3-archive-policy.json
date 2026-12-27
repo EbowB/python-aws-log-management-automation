@@ -1,0 +1,25 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListArchiveBucket",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::aws-linux-log-archive-569664407074",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": "linux-logs/*"
+        }
+      }
+    },
+    {
+      "Sid": "ManageArchivedLogObjects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::aws-linux-log-archive-569664407074/linux-logs/*"
+    }
+  ]
+}
